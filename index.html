@@ -988,6 +988,20 @@ html:not(.lg-refract) .seg-nav .seg-drop{display:none}
 /* the rim highlight is a hint, not an outline: no white line round the glass */
 .lg::before,.lgs::before{opacity:.3!important}
 
+/* booking photos */
+.ph-row{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px}
+.ph-new,.ph-it{position:relative;width:76px;height:76px;border-radius:16px;flex:none;overflow:hidden}
+.ph-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--fill-3);color:var(--tint);font-size:12px;font-weight:600;cursor:pointer;transition:background-color .2s,transform .35s var(--spring)}
+.ph-new .i{width:24px;height:24px;stroke-width:1.9}
+.ph-new:active{transform:scale(.95)}
+.ph-new:focus-within{outline:2px solid var(--tint);outline-offset:2px}
+.ph-new.full{display:none}
+.ph-it{background:var(--fill-3);animation:phIn .45s var(--spring) backwards}
+.ph-it img{width:100%;height:100%;object-fit:cover}
+.ph-it button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}
+.ph-it button .i{width:13px;height:13px;stroke-width:2.6}
+@keyframes phIn{from{opacity:0;transform:scale(.7)}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 /* ---------- no line of light anywhere, at rest or in motion ----------
    Glass is told from the page by its material and its shadow only. Nothing draws an edge: no rim on glass that is
    resizing or has just appeared, none on the lifted lens, none on a held switch, no highlight along a button's top. */
@@ -1052,7 +1066,7 @@ html.lg-refract .glass:is(.pmenu,.menu,.alertbox,.hud).lg-r{--lgb:20px;backgroun
   <symbol id="i-roof" viewBox="0 0 24 24"><path d="M2.8 13.6 12 6l9.2 7.6M6.4 11v7.6h11.2V11"/><path d="M9.6 18.6v-4h4.8v4"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4 3.6 8.4 12 12.8l8.4-4.4z"/><path d="M3.6 12.2 12 16.6l8.4-4.4M3.6 16 12 20.4l8.4-4.4"/></symbol>
   <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 20.6v-6M12 14.6c-4.2 0-6.6-2.4-6.6-5.4a6.6 6.6 0 0 1 13.2 0c0 3-2.4 5.4-6.6 5.4z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.6"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.6 7.6h2.6l1.3-2h7l1.3 2h2.6a1.9 1.9 0 0 1 1.9 1.9v8a1.9 1.9 0 0 1-1.9 1.9H4.6a1.9 1.9 0 0 1-1.9-1.9v-8a1.9 1.9 0 0 1 1.9-1.9Z"/><circle cx="12" cy="13.2" r="3.5"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.6"/><path d="M4 7l8 6 8-6"/></symbol>
   <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3.4 18.4V6.6M3.4 14.4h17.2v4M20.6 14.4v-2.6a2.6 2.6 0 0 0-2.6-2.6h-7v5.2"/><circle cx="7.2" cy="11.4" r="1.8"/></symbol>
 </svg>
 
@@ -1603,6 +1617,7 @@ html.lg-refract .glass:is(.pmenu,.menu,.alertbox,.hud).lg-r{--lgb:20px;backgroun
               <div class="f-row" id="sub-row">
                 <div class="search"><svg class="i i-s"><use href="#i-search"/></svg><input id="bk-sub" type="search" placeholder="Suburb" autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="bk-sub-lb" aria-label="Suburb" enterkeyhint="done"><button type="button" class="x-btn" aria-label="Clear"><svg viewBox="0 0 20 20"><circle class="xf" cx="10" cy="10" r="8.5"/><path class="xx" d="M7 7l6 6M13 7l-6 6"/></svg></button><ul class="menu glass" id="bk-sub-lb" role="listbox"></ul></div>
               </div>
+              <label class="f-row" data-k="street"><span>Street</span><input class="f-in" id="bk-street" name="street" autocomplete="address-line1" autocapitalize="words" placeholder="Number and street"></label>
             </div>
             <div class="res list-f" aria-live="polite" id="bk-res"></div>
             <p class="err-f" role="alert">Enter your suburb.</p>
@@ -1639,6 +1654,13 @@ html.lg-refract .glass:is(.pmenu,.menu,.alertbox,.hud).lg-r{--lgb:20px;backgroun
               <label class="f-row"><span class="tile" style="--c:var(--green)"><svg class="i"><use href="#i-msg"/></svg></span><span style="min-width:0;flex:1">Text me when you’re on the way</span><span class="sw"><input type="checkbox" name="sms" role="switch" checked><span class="trk"></span><span class="knob"></span></span></label>
             </div>
           </div>
+
+          <div class="fsec" id="ph-sec">
+            <span class="list-h">Photos</span>
+            <div class="list"><div class="ph-row" id="ph-row"><label class="ph-new" id="ph-new"><svg class="i"><use href="#i-camera"/></svg><span>Add photos</span><input class="sr" id="bk-photos" type="file" accept="image/*" multiple></label></div></div>
+            <p class="list-f" id="ph-note">Optional. Up to 4 photos of what you’ve seen go to your technician with the booking.</p>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
 
           <div class="submit">
             <button class="btn btn-fill btn-wide" type="submit" id="bk-go"><span class="lbl">Request booking</span><span class="spin spinner" style="opacity:0;animation:none"></span></button>
@@ -1773,7 +1795,9 @@ const PHONE="(07) 5550 0147";
 const ALWAYS_LIGHT=true;
 /* Where booking requests go. sms: the mobile that receives booking texts. endpoint: a form service URL (Formspree, Web3Forms,
    the client's CRM webhook) once the site is on its own domain; while empty, the customer sends the request from their phone. */
-const BIZ={phone:PHONE,tel:"+61755500147",sms:"+61491570156",email:"hello@pestx.com.au",endpoint:""};
+const BIZ={phone:PHONE,tel:"+61755500147",sms:"+61491570156",email:"hello@pestx.com.au",
+  /* bookings go to the site's own inbox, which PestX Flow reads; a copy of this page hosted elsewhere posts to the live site */
+  endpoint:/claude|anthropic/.test(location.hostname)?"https://pestx-tawny.vercel.app/api/book":"/api/book"};
 const TT={termites:"Termites","pest-control":"Pest control",pricing:"Pricing",about:"About"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -2067,7 +2091,28 @@ $$("[data-area]").forEach(sec=>{const inp=$("#area-sub",sec),res=$(".res",sec);c
 
 /* ---------- booking ---------- */
 const form=$("#bk"),days=$("#days"),satNote=$("#sat-note"),bkSub=$("#bk-sub"),bkRes=$("#bk-res");
-const F={name:$("#bk-name"),phone:$("#bk-phone"),email:$("#bk-email"),notes:$("#bk-notes")};
+const F={name:$("#bk-name"),phone:$("#bk-phone"),email:$("#bk-email"),notes:$("#bk-notes"),street:$("#bk-street")};
+/* photos: each is scaled to at most 1400 px and re-encoded as JPEG in the browser, so four of them stay well under what one request can carry */
+const PH=[],phRow=$("#ph-row"),phNew=$("#ph-new"),phIn=$("#bk-photos"),PH_MAX=4;
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=url});
+    for(const [side,q] of [[1400,.74],[1100,.6],[800,.5]]){
+      const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);const data=c.toDataURL("image/jpeg",q);
+      if(data.length<1100000||side===800)return{name:(file.name||"photo").replace(/\.[^.]*$/,"")+".jpg",type:"image/jpeg",data:data.slice(data.indexOf(",")+1),url:data}}
+  }catch(err){return null}finally{URL.revokeObjectURL(url)}
+}
+function drawPhotos(){
+  $$(".ph-it",phRow).forEach(n=>n.remove());
+  PH.forEach((p,i)=>{const d=document.createElement("div");d.className="ph-it";d.innerHTML=`<img src="${p.url}" alt="Photo ${i+1}"><button type="button" aria-label="Remove photo ${i+1}"><svg class="i"><use href="#i-x"/></svg></button>`;
+    $("button",d).addEventListener("click",()=>{PH.splice(i,1);drawPhotos()});phRow.insertBefore(d,phNew)});
+  phNew.classList.toggle("full",PH.length>=PH_MAX);
+}
+phIn.addEventListener("change",async()=>{
+  const fl=[...phIn.files].filter(f=>/^image\//.test(f.type)).slice(0,PH_MAX-PH.length);phIn.value="";
+  for(const f of fl){const p=await shrink(f);if(p&&PH.length<PH_MAX){PH.push(p);drawPhotos()}}
+});
 let picked=null;
 combo(bkSub,(s,raw,t)=>{picked=s;showRes(bkRes,s,raw,t);if(raw.trim())clearErr("suburb")});
 function buildDays(){
@@ -2086,7 +2131,7 @@ function satCheck(){
 }
 function applyPending(){if(pendingService){const r=$(`input[name=service][value="${pendingService}"]`,form);if(r){r.checked=true;clearErr("service")}pendingService=null}}
 function prepBook(){buildDays();satCheck();applyPending()}
-function resetBook(){form.reset();picked=null;dirty=false;bsheet.classList.remove("scrolled");$("#bs-ok").classList.remove("off");$("#bs-title").textContent="Book a visit";showRes(bkRes,null,"");$(".x-btn",bkSub.parentElement).classList.remove("on");$$(".err",form).forEach(e=>e.classList.remove("err"));$$(".bad",form).forEach(e=>e.classList.remove("bad"));buildDays();satCheck();segAll()}
+function resetBook(){form.reset();picked=null;dirty=false;PH.length=0;drawPhotos();bsheet.classList.remove("scrolled");$("#bs-ok").classList.remove("off");$("#bs-title").textContent="Book a visit";showRes(bkRes,null,"");$(".x-btn",bkSub.parentElement).classList.remove("on");$$(".err",form).forEach(e=>e.classList.remove("err"));$$(".bad",form).forEach(e=>e.classList.remove("bad"));buildDays();satCheck();segAll()}
 form.addEventListener("change",e=>{if(e.target.name==="day"){satCheck();clearErr("day")}if(e.target.name==="service")clearErr("service")});
 function sec(k){return $(`[data-f="${k}"]`,form)}
 function clearErr(k){const s=sec(k);s&&s.classList.remove("err")}
@@ -2115,16 +2160,18 @@ form.addEventListener("submit",async e=>{
   const build=$("input[name=build]:checked",form),pets=form.elements.pets.checked,smsOk=form.elements.sms.checked;
   const name=F.name.value.trim(),first=name.split(/\s+/)[0],phone=F.phone.value.trim(),email=F.email.value.trim(),notes=F.notes.value.trim();
   const sub=picked?picked.n:bkSub.value.trim().replace(/\b\w/g,c=>c.toUpperCase()),ptype=$("input[name=ptype]:checked",form).value;
-  const where=[sub,ptype,build&&build.value!=="Not sure"?build.value:""].filter(Boolean).join(" · ");
-  const req={service:SVC[svc],day:day.value,dayLabel:day.dataset.label,window:win,suburb:sub,property:ptype,builtOn:build?build.value:"",name,phone,email,notes,pets,textOnTheWay:smsOk,sentAt:new Date().toISOString()};
+  const street=F.street.value.trim();
+  const where=[[street,sub].filter(Boolean).join(", "),ptype,build&&build.value!=="Not sure"?build.value:""].filter(Boolean).join(" · ");
+  const req={service:SVC[svc],day:day.value,dayLabel:day.dataset.label,window:win,street,suburb:sub,property:ptype,builtOn:build?build.value:"",name,phone,email,notes,pets,textOnTheWay:smsOk,sentAt:new Date().toISOString()};
   /* a form service, when the site has one, takes the request directly */
   let sent=false;
-  if(BIZ.endpoint){try{const r=await Promise.race([fetch(BIZ.endpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(req)}),sleep(8000).then(()=>null)]);sent=!!(r&&r.ok)}catch(err){sent=false}}
+  if(BIZ.endpoint){try{const r=await Promise.race([fetch(BIZ.endpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...req,company:form.elements.company.value,photos:PH.map(({name,type,data})=>({name,type,data}))})}),sleep(PH.length?30000:9000).then(()=>null)]);sent=!!(r&&r.ok)}catch(err){sent=false}}
   else await sleep(450);
   go.classList.remove("loading");go.removeAttribute("aria-busy");
   const rows=[["Service",SVC[svc]],["When",`${day.dataset.label} · ${win}`],["Where",where],["Contact",[name,phone,email].filter(Boolean).join(" · ")]];
   const extra=[pets&&"Pets at home",smsOk&&"Text when on the way"].filter(Boolean);if(extra.length)rows.push(["Also",extra.join(" · ")]);
   if(notes)rows.push(["Notes",notes]);
+  if(sent&&PH.length)rows.push(["Photos",`${PH.length} attached`]);
   $("#sh-sum").innerHTML=rows.map(r=>`<div class="cell"><span class="cell-t"><b>${r[0]}</b><small>${esc(r[1])}</small></span></div>`).join("");
   const done=$(".bs-done",bsheet);
   if(sent){shIcon(false);done.classList.remove("ask");$("#sh-h").textContent=`Thanks, ${first}.`;$("#sh-p").textContent=`We’ll call ${phone} to confirm your time — usually the same business day.`;

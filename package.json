@@ -1,0 +1,7 @@
+{
+  "name": "pestx",
+  "private": true,
+  "description": "PestX website and the booking inbox that PestX Flow reads",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@vercel/blob": "^2.9.0" }
+}
