@@ -987,6 +987,27 @@ html:not(.lg-refract) .seg-nav .seg-drop{display:none}
   .tab-book.on{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--tint),0 8px 33px -1px rgba(0,0,0,.14)}}
 /* the rim highlight is a hint, not an outline: no white line round the glass */
 .lg::before,.lgs::before{opacity:.3!important}
+
+/* ---------- no line of light anywhere, at rest or in motion ----------
+   Glass is told from the page by its material and its shadow only. Nothing draws an edge: no rim on glass that is
+   resizing or has just appeared, none on the lifted lens, none on a held switch, no highlight along a button's top. */
+.glass::after,.lg::before,.lgs::before{content:none!important}
+.drop::before,.drop::after,.seg-drop::before,.seg-drop::after,.lens::after{content:none!important}
+html .drop,html .seg-drop,html #tabs .drop,html :is(.seg,.seg-nav) .seg-drop,.tabbar.dk .drop{background:radial-gradient(130% 110% at 50% 0%,rgba(255,255,255,.5),rgba(255,255,255,.3))!important;box-shadow:0 10px 24px -8px rgba(0,0,0,.2),0 2px 6px -1px rgba(0,0,0,.07)!important}
+html .drop.lg-m,html .seg-drop.lg-m{-webkit-backdrop-filter:var(--lgf) blur(3px) saturate(1.15)!important;backdrop-filter:var(--lgf) blur(3px) saturate(1.15)!important}
+.sw.held .knob{box-shadow:0 3px 10px rgba(0,0,0,.18)!important;background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.btn-fill{box-shadow:none!important}
+.bs-ok{box-shadow:0 6px 14px -6px color-mix(in srgb,var(--tint) 70%,transparent)!important}
+.tab-book,.tabbar.dk .tab-book{box-shadow:0 8px 33px -1px rgba(0,0,0,.14)!important}
+.pl+.pl::before{border-left-color:var(--sep)}
+/* resting glass, drawn by CSS alone */
+html.lg-refract .glass.lg-r:not(.dsheet){--lgb:14px;--lgs:1.6;--lgl:1;--lgsh:.09;background-color:rgba(252,252,254,.74)}
+html.lg-refract :is(.glass.clear,.clear .glass).lg-r{--lgb:10px;--lgs:1.4;background-color:rgba(255,255,255,.16)}
+html.lg-refract .glass:is(.pmenu,.menu,.alertbox,.hud).lg-r{--lgb:20px;background-color:rgba(250,250,252,.92)}
+.glass:is(.menu,.alertbox,.hud){background:rgba(250,250,252,.92)}
+/* buttons that sit in the page are solid: only what floats over content samples what is behind it */
+.btn-fill,.btn-fill.lg-r,.btn-tint,.btn-gray{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.btn-fill,.btn-fill.lg-r{background-color:var(--tint)}
 </style>
 <noscript><style>[data-r],[data-h]{opacity:1!important;transform:none!important;filter:none!important}.view[hidden]{display:block!important}</style></noscript>
 </head>
@@ -1845,10 +1866,9 @@ function wordsFrame(){for(const el of $$("[data-words]")){if(!el.offsetParent)co
 const top=$("#top-in"),tabbar=$("#tabbar"),edgeT=$("#edge-t"),edgeB=$("#edge-b"),topTitle=$("#top-title"),logoEl=$(".top .logo");
 const FINE=matchMedia("(hover:hover) and (pointer:fine)");
 const lightEls=[$("#top"),$("#tabbar"),$("#call-menu"),$("#bsheet"),$("#alert"),$("#hud")];let lastLa=150,pageGlass=[];
-function setLight(a,force){a=Math.round(a*2)/2;if(!force&&Math.abs(a-lastLa)<.5)return;lastLa=a;const v=a+"deg";lightEls.forEach(e=>e&&e.style.setProperty("--la",v));pageGlass.forEach(e=>e.style.setProperty("--la",v))}
+function setLight(a,force){return;a=Math.round(a*2)/2;if(!force&&Math.abs(a-lastLa)<.5)return;lastLa=a;const v=a+"deg";lightEls.forEach(e=>e&&e.style.setProperty("--la",v));pageGlass.forEach(e=>e.style.setProperty("--la",v))}
 const LA=Spring(150,a=>setLight(a),.3);let tiltOn=false;setLight(150,true);
-addEventListener("deviceorientation",e=>{if(e.gamma==null||RM.matches)return;tiltOn=true;
-  LA.to(150+clamp(e.gamma,-50,50)*1.5-clamp((e.beta==null?55:e.beta)-55,-45,45)*.7,{response:.45,damping:.9})},{passive:true});
+
 let cur=null,lastY=0,minAcc=0;
 /* selection lens: rests as a soft pill, lifts into a clear glass drop while it travels or is held */
 function makeLens(nav,amp){const el=nav&&$(".lens",nav);if(!el)return null;
@@ -2672,40 +2692,24 @@ const LG=(()=>{
     const Lq=sL!=null?Math.round(sL*32)/32:(dark?.18:.82);
     F.face.setAttribute("values",tint?"1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0":clear?faceMatrix(0,dark,"clear"):faceMatrix(Lq,dark,heavy||small>64))}
   function apply(el){
-    if(!el.isConnected)return;if(el._lgM){faceOnly(el);return}
+    /* resting glass is plain CSS: a face, a backdrop blur and a shadow. No SVG filter, no specular canvas, no rim — nothing
+       that can draw an edge, nothing to recompute while it moves or changes size. Only the lifted lens bends light. */
+    if(!el.isConnected||el._lgM)return;
     if(el.classList.contains("top-bg")&&PHONE_W.matches){strip(el);return}
     const w=el.offsetWidth,h=el.offsetHeight;if(w<10||h<10)return;
-    const cs=getComputedStyle(el);if(cs.display==="none")return;
-    let r=parseFloat(cs.borderTopLeftRadius)||0;r=Math.round(Math.max(0,Math.min(r,w/2,h/2)));
-    const glass=el.classList.contains("glass"),tint=!glass&&el.matches(TINT),clear=glass&&(el.classList.contains("clear")||!!el.closest(".clear")),heavy=glass&&el.matches(HEAVY),refr=CH&&(glass||tint)&&!el.classList.contains("large");
-    const small=Math.min(w,h),bez=Math.max(4,Math.min(clear?.36*small:.25*small,20)),dpr=Math.min(3,Math.max(1,devicePixelRatio||1)),sysDark=!!(DARK.matches),forced=!!el.closest(".dk");
-    /* UIKit's glass up to 64 pt follows the mean luma of what is behind it (read over the glass grown by 0.2h, rounded to 1/32)
-       and switches appearance with hysteresis: light system dark below 0.21, light again above 0.492 (dark system: light
-       above 0.867, dark below 0.584). Larger glass keeps the system's appearance and a fixed face. */
-    const sL=glass&&!clear&&small<=64&&!forced?sampleL(el,0.2*small):null;let dark=forced||sysDark;
-    if(ALWAYS_LIGHT)dark=false;else if(sL!=null&&!forced){dark=sysDark?(sL>.867?false:sL<.584?true:(el._dk??true)):(sL<.21?true:sL>.492?false:(el._dk??false))}el._dk=dark;el.classList.toggle("lg-dk",!!(dark&&!sysDark&&sL!=null));
-    const Lq=sL!=null?Math.round(sL*32)/32:(dark?.18:.82);
+    const glass=el.classList.contains("glass"),tint=!glass&&el.matches(TINT);
     el._lgw=w;el._lgh=h;
-    const key=[w,h,r,bez,dpr,dark,glass,clear,heavy,refr,Lq].join(",");if(el._lgk===key)return;el._lgk=key;
-    const m=maps(w,h,r,bez,dpr,dark,refr);
-    el.style.setProperty("--spec",`url("${m.spec}")`);
-    el.classList.add(glass?"lg":"lgs");
-    /* frost: UIKit's heavy blur is 2.9 pt for 62 pt glass and scales with (h/2+4) (clear 1.88); its shadow: one gaussian, sigma 16.4 pt, 8 pt down, ~0.14 over light, ~0.21 over dark */
-    if(glass)el.style.setProperty("--lgb",(clear?1.88:2.9*frostScale(small)).toFixed(2)+"px");
-    {const t=clamp(small-48,0,112)/2240,op=dark?.4-3*t:.5-5*t,fl=dark?0:small>64?.12:Lq>.935?.05:Lq<=.385?.3:.3-.224*(Lq-.385);
-      el.style.setProperty("--lgsh",(clear?0:op*(.093+.966*fl)).toFixed(3))}
-    if(refr){const F=filt(el);F.fi.setAttribute("href",m.disp);F.fi.setAttribute("width",w);F.fi.setAttribute("height",h);el.classList.add("lg-r");
-      /* the inward refraction at the edge: 0.8 of the short side for regular glass, all of it for clear, at most 60 pt */
-      el._lgS=Math.round(2*Math.min(clear?small:.8*small,60));
-      F.face.setAttribute("values",tint?"1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0":clear?faceMatrix(0,dark,"clear"):faceMatrix(Lq,dark,heavy||small>64));tween(F,el._lgS*(el.classList.contains("pressed")?1.75:1),F.s>0?160:560)}
-    else if(el._lgf){tween(el._lgf,0,0);el.classList.remove("lg-r")}}
+    const key=[glass,tint].join(",");if(el._lgk===key)return;el._lgk=key;
+    if(el._lgf){cancelAnimationFrame(el._lgf.raf);el._lgf.f.remove();el._lgf=null}
+    el.style.setProperty("--lgf","contrast(1)");
+    el.classList.add(glass?"lg":"lgs");if(CH&&(glass||tint))el.classList.add("lg-r")}
   /* holding glass presses into it: the lens deepens, then relaxes */
-  function press(el,on){const t=el.matches(SEL)?el:el.querySelector(":scope>.glass");if(!t||!t._lgf||t._lgM||t._lgS==null)return;tween(t._lgf,on?Math.min(40,t._lgS*1.75):t._lgS,on?180:480)}
+  function press(el,on){const t=el.matches(SEL)?el:el.querySelector(":scope>.glass");if(!t||!t._lgf||t._lgM||t._lgS==null||!t.classList.contains("lg-m"))return;tween(t._lgf,on?Math.min(40,t._lgS*1.75):t._lgS,on?180:480)}
   /* the tab bar lens: UIKit's optics — inner refraction 17.5 pt near the rim, a 9 pt warp across the lens, content grown 1.16x */
   function lensMap(el,w,h){if(!CH||!el||w<10||h<10)return 0;const key=w+"x"+h;if(el._mk===key)return el._ms;el._mk=key;
     const r=Math.min(w,h)/2,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d"),im=g.createImageData(w,h),D=im.data,
       sag=(d,H)=>{const u=clamp(1-d/H,0,1);return 1-Math.sqrt(1-u*u)},ox=new Float32Array(w*h),oy=new Float32Array(w*h);let mx=1;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=geo(x+.5,y+.5,w,h,r),d=Math.max(0,q[0]),i=y*w+x,a=17.5*sag(d,7)-9*sag(d,36);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=geo(x+.5,y+.5,w,h,r),d=Math.max(0,q[0]),i=y*w+x,u=clamp(d/26,0,1),a=2.2*6.75*u*(1-u)*(1-u);/* zero at the rim: the lens never draws an edge */
       /* UIKit's lifted lens (iOS 26.5): pulled inward 17.5 pt within 7 pt of the rim, warped outward up to 9 pt over 36 pt deep,
          never reading outside its own bounds; the tabs under it are grown crisp by the tint layer, not by sampling */
       const sx=Math.min(w-.5,Math.max(.5,x+.5-q[1]*a)),sy=Math.min(h-.5,Math.max(.5,y+.5-q[2]*a));
@@ -2713,7 +2717,7 @@ const LG=(()=>{
     const S=2*mx+2;for(let i=0;i<w*h;i++){D[i*4]=128+ox[i]/(S/2)*127;D[i*4+1]=128+oy[i]/(S/2)*127;D[i*4+2]=128;D[i*4+3]=255}
     g.putImageData(im,0,0);const F=filt(el,true);F.fi.setAttribute("href",c.toDataURL());F.fi.setAttribute("width",w);F.fi.setAttribute("height",h);cancelAnimationFrame(F.raf);F.s=0;F.dm.setAttribute("scale","0");el.classList.add("lg-m");return el._ms=S}
   /* the shape is about to change size: drop to plain blur + CSS rim (both scale cleanly), lens back in once it settles */
-  function morph(el){el._lgM=true;el._lgk=null;clearTimeout(el._lgT);if(el._lgf){cancelAnimationFrame(el._lgf.raf);el._lgf.s=0;el._lgf.dm.setAttribute("scale","0")}el.classList.remove("lg","lgs")}
+  function morph(el){el._lgM=true;clearTimeout(el._lgT)}
   function settle(el,ms){clearTimeout(el._lgT);el._lgT=setTimeout(()=>{el._lgM=false;apply(el)},ms||0)}
   function strip(el){const c=el.classList;if(c.contains("lg")||c.contains("lgs")||c.contains("lg-r"))c.remove("lg","lg-r","lgs");el.style.removeProperty("--spec");el.style.removeProperty("--lgf");el.style.removeProperty("--lgb");el.style.removeProperty("--lgsh");
     if(el._lgf){cancelAnimationFrame(el._lgf.raf);el._lgf.f.remove();el._lgf=null}el._lgk=undefined;el._lgw=null}
